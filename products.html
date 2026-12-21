@@ -39,9 +39,20 @@
         </details>
         <a href="./#community">Community</a>
       </nav>
+
       <a class="brand products-brand" href="./" aria-label="바람상점 홈">바람상점</a>
+
       <div class="header-actions">
-        <a class="header-link account-link" href="./#account">로그인/회원가입</a>
+
+        <!-- 로그인/회원가입 연결 수정 -->
+        <a
+          class="header-link account-link"
+          id="accountLink"
+          href="http://localhost:3000/"
+        >
+          로그인/회원가입
+        </a>
+
         <details class="cart-dropdown">
           <summary class="header-link cart-link">장바구니</summary>
           <section class="cart-panel" aria-labelledby="cart-heading">
@@ -50,6 +61,7 @@
             <p id="summary"></p>
           </section>
         </details>
+
         <div class="header-search" role="search" aria-label="상품 검색">
           <label class="visually-hidden" for="search">상품명 검색</label>
           <div class="search-controls">
@@ -84,6 +96,7 @@
           <a class="brand footer-brand" href="./">바람상점</a>
           <p>조금 더 가벼운 하루를 위해, 바람상점</p>
         </div>
+
         <section class="footer-info" aria-labelledby="business-info-heading">
           <h2 id="business-info-heading">상호명 및 사업자 정보</h2>
           <p>상호명: 바람상점</p>
@@ -91,12 +104,14 @@
           <p>대표자 및 사업장 주소: 정보 준비 중</p>
           <p>통신판매업 신고번호: 정보 준비 중</p>
         </section>
+
         <section class="footer-info" aria-labelledby="customer-center-heading">
           <h2 id="customer-center-heading">고객센터</h2>
           <p>전화: 정보 준비 중</p>
           <p>운영시간: 정보 준비 중</p>
           <p>이메일: 정보 준비 중</p>
         </section>
+
         <section class="footer-info footer-policies" aria-labelledby="policies-heading">
           <h2 id="policies-heading">고객 안내</h2>
           <details id="terms">
@@ -113,6 +128,7 @@
           </details>
         </section>
       </div>
+
       <div class="footer-bottom">
         <span class="copyright">© 2026 BARAME STORE</span>
       </div>

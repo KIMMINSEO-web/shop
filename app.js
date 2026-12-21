@@ -303,3 +303,37 @@ async function showProducts() {
 }
 
 showProducts();
+// 로그인한 회원 이름 표시
+async function loadLoggedInUser() {
+  const accountLink = document.getElementById("accountLink");
+
+  if (!accountLink) return;
+
+  try {
+    const response = await fetch(
+      "http://localhost:3000/api/auth/me",
+      {
+        method: "GET",
+        credentials: "include"
+      }
+    );
+
+    if (!response.ok) {
+      accountLink.textContent = "로그인/회원가입";
+      return;
+    }
+
+    const data = await response.json();
+
+    if (data.success && data.user) {
+      accountLink.textContent = `${data.user.name}님`;
+    }
+
+  } catch (error) {
+    console.error("로그인 상태 확인 오류:", error);
+    accountLink.textContent = "로그인/회원가입";
+  }
+}
+
+// 홈페이지 접속 시 로그인 상태 확인
+loadLoggedInUser();
