@@ -5,12 +5,17 @@ import { loadCart, saveCart } from "./storage.js";
 const productList = document.querySelector("#product-list");
 const productsStatus = document.querySelector("#message");
 const productCount = document.querySelector("#count");
+const productsSection = document.querySelector("#products");
 const catalogView = document.querySelector("#catalog-view");
 const searchInput = document.querySelector("#search");
 const resetButton = document.querySelector("#reset");
 const searchResults = document.querySelector("#search-results");
 const shopMenu = document.querySelector("#shop-menu");
 const shopLinks = document.querySelectorAll(".shop-submenu [data-product-id]");
+const heroBackdrop = document.querySelector("#hero-backdrop");
+const heroProductImage = document.querySelector("#hero-product-image");
+const heroIndex = document.querySelector("#hero-index");
+const isProductsPage = document.body.classList.contains("products-page");
 const cartList = document.querySelector("#cart");
 const cartSummary = document.querySelector("#summary");
 const priceFormatter = new Intl.NumberFormat("ko-KR");
@@ -54,6 +59,44 @@ function createProductCard(product, onAdd) {
   return card;
 }
 
+function startHeroSlideshow(products) {
+  if (!heroBackdrop || !heroProductImage || !heroIndex) {
+    return;
+  }
+
+  const slides = products.filter((product) => product.image).slice(0, 3);
+  if (slides.length === 0) {
+    return;
+  }
+
+  let currentSlide = 0;
+  function showSlide(index) {
+    const product = slides[index];
+    heroBackdrop.src = product.image;
+    heroProductImage.src = product.image;
+    heroProductImage.alt = `${product.name} 상품 사진`;
+    heroIndex.textContent =
+      `${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+  }
+
+  showSlide(currentSlide);
+  if (
+    slides.length < 2 ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  window.setInterval(() => {
+    heroProductImage.classList.add("is-changing");
+    window.setTimeout(() => {
+      currentSlide = (currentSlide + 1) % slides.length;
+      showSlide(currentSlide);
+      heroProductImage.classList.remove("is-changing");
+    }, 180);
+  }, 4000);
+}
+
 async function showProducts() {
   try {
     const response = await fetch("./products.json");
@@ -71,6 +114,7 @@ async function showProducts() {
     const originalProducts = products.filter(
       (product) => product && Number.isInteger(product.price) && product.price >= 0
     );
+    startHeroSlideshow(originalProducts);
     const { cart, warning } = loadCart(localStorage, originalProducts);
     state.cart = cart;
 
@@ -163,6 +207,7 @@ async function showProducts() {
           (originalProduct) => originalProduct.id === link.dataset.productId
         );
         if (!product) {
+          productsSection.hidden = false;
           catalogView.hidden = false;
           productsStatus.textContent =
             `선택한 상품을 찾을 수 없습니다. (${link.dataset.productId})`;
@@ -173,6 +218,7 @@ async function showProducts() {
         searchInput.value = "";
         searchResults.replaceChildren();
         searchResults.hidden = true;
+        productsSection.hidden = false;
         catalogView.hidden = false;
         productsStatus.textContent = "";
         renderProducts([product]);
@@ -199,6 +245,7 @@ async function showProducts() {
           searchInput.value = product.name;
           searchResults.replaceChildren();
           searchResults.hidden = true;
+          productsSection.hidden = false;
           catalogView.hidden = false;
           productsStatus.textContent = "";
           renderProducts([product]);
@@ -227,12 +274,28 @@ async function showProducts() {
     renderCart();
 
     if (originalProducts.length === 0) {
+      productsSection.hidden = false;
       catalogView.hidden = false;
       productsStatus.textContent = warning || "등록된 상품이 없습니다.";
       return;
     }
 
     productsStatus.textContent = warning || "";
+    if (isProductsPage) {
+      const selectedProductId = new URLSearchParams(window.location.search).get("item");
+      const selectedProduct = originalProducts.find(
+        (product) => product.id === selectedProductId
+      );
+
+      if (selectedProductId && !selectedProduct) {
+        productsStatus.textContent =
+          `선택한 상품을 찾을 수 없습니다. (${selectedProductId})`;
+        renderProducts([]);
+        return;
+      }
+
+      renderProducts(selectedProduct ? [selectedProduct] : originalProducts);
+    }
   } catch (error) {
     productsStatus.textContent = "상품 데이터를 불러오지 못했습니다.";
     console.error("상품 데이터를 표시하는 중 오류가 발생했습니다.", error);

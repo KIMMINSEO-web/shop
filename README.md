@@ -23,6 +23,7 @@
 | `index.html` | 쇼핑몰 페이지의 기본 구조입니다. |
 | `package.json` | `npm start`와 `npm test` 명령을 정합니다. |
 | `products.json` | 상품 이름, 가격, 이미지 경로를 담습니다. |
+| `products.html` | 상품 구경하기 버튼에서 이동하는 상품 목록 페이지입니다. |
 | `search.js` | 상품명 검색을 처리합니다. |
 | `storage.js` | 장바구니를 브라우저에 저장하고 다시 불러옵니다. |
 | `style.css` | 쇼핑몰 화면의 모양을 정합니다. |
