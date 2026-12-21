@@ -22,6 +22,27 @@ const cartSummary = document.querySelector("#summary");
 const priceFormatter = new Intl.NumberFormat("ko-KR");
 const state = { cart: [] };
 
+const navDropdowns = document.querySelectorAll(".site-nav .nav-dropdown");
+navDropdowns.forEach((dropdown) => {
+  dropdown.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch") {
+      return;
+    }
+
+    navDropdowns.forEach((otherDropdown) => {
+      if (otherDropdown !== dropdown) {
+        otherDropdown.open = false;
+      }
+    });
+    dropdown.open = true;
+  });
+
+  dropdown.addEventListener("pointerleave", () => {
+    if (!dropdown.matches(":focus-within")) {
+      dropdown.open = false;
+    }
+  });
+});
 
 function createProductCard(product, onAdd) {
   const card = document.createElement("li");
