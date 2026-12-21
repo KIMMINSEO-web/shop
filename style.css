@@ -1283,3 +1283,20 @@ h2 {
     gap: 14px;
   }
 }
+/* 로그아웃 버튼 */
+#logoutButton {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+#logoutButton:hover {
+  text-decoration: underline;
+}
+
+#logoutButton[hidden] {
+  display: none !important;
+}

@@ -2,6 +2,7 @@ import { filterProducts } from "./search.js";
 import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
 import { loadCart, saveCart } from "./storage.js";
 
+
 const productList = document.querySelector("#product-list");
 const productsStatus = document.querySelector("#message");
 const productCount = document.querySelector("#count");
@@ -20,6 +21,7 @@ const cartList = document.querySelector("#cart");
 const cartSummary = document.querySelector("#summary");
 const priceFormatter = new Intl.NumberFormat("ko-KR");
 const state = { cart: [] };
+
 
 function createProductCard(product, onAdd) {
   const card = document.createElement("li");
@@ -59,6 +61,7 @@ function createProductCard(product, onAdd) {
   return card;
 }
 
+
 function startHeroSlideshow(products) {
   if (!heroBackdrop || !heroProductImage || !heroIndex) {
     return;
@@ -70,6 +73,7 @@ function startHeroSlideshow(products) {
   }
 
   let currentSlide = 0;
+
   function showSlide(index) {
     const product = slides[index];
     heroBackdrop.src = product.image;
@@ -80,6 +84,7 @@ function startHeroSlideshow(products) {
   }
 
   showSlide(currentSlide);
+
   if (
     slides.length < 2 ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -89,6 +94,7 @@ function startHeroSlideshow(products) {
 
   window.setInterval(() => {
     heroProductImage.classList.add("is-changing");
+
     window.setTimeout(() => {
       currentSlide = (currentSlide + 1) % slides.length;
       showSlide(currentSlide);
@@ -97,29 +103,40 @@ function startHeroSlideshow(products) {
   }, 4000);
 }
 
+
 async function showProducts() {
   try {
     const response = await fetch("./products.json");
+
     if (!response.ok) {
-      productsStatus.textContent = `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
+      productsStatus.textContent =
+        `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
       return;
     }
 
     const products = await response.json();
+
     if (!Array.isArray(products)) {
       productsStatus.textContent = "상품 데이터 형식이 올바르지 않습니다.";
       return;
     }
 
     const originalProducts = products.filter(
-      (product) => product && Number.isInteger(product.price) && product.price >= 0
+      (product) =>
+        product &&
+        Number.isInteger(product.price) &&
+        product.price >= 0
     );
+
     startHeroSlideshow(originalProducts);
+
     const { cart, warning } = loadCart(localStorage, originalProducts);
     state.cart = cart;
 
+
     function renderCart() {
       const summary = summarize(state.cart, originalProducts);
+
       cartSummary.textContent =
         `소계 ${priceFormatter.format(summary.subtotal)}원 · ` +
         `배송비 ${priceFormatter.format(summary.shipping)}원 · ` +
@@ -134,43 +151,63 @@ async function showProducts() {
         const product = originalProducts.find(
           (originalProduct) => originalProduct.id === item.productId
         );
+
         if (!product) {
-          throw new Error(`장바구니 상품을 찾을 수 없습니다: ${item.productId}`);
+          throw new Error(
+            `장바구니 상품을 찾을 수 없습니다: ${item.productId}`
+          );
         }
 
         const row = document.createElement("li");
+
         const details = document.createElement("p");
-        details.textContent = `${product.name} - ${priceFormatter.format(product.price)}원`;
+        details.textContent =
+          `${product.name} - ${priceFormatter.format(product.price)}원`;
 
         const quantityLabel = document.createElement("label");
         const quantityInput = document.createElement("input");
+
         quantityInput.id = `cart-quantity-${index}`;
         quantityInput.type = "number";
         quantityInput.min = "1";
         quantityInput.max = "99";
         quantityInput.step = "1";
         quantityInput.value = String(item.quantity);
+
         quantityLabel.htmlFor = quantityInput.id;
         quantityLabel.textContent = `${product.name} 수량`;
+
         quantityInput.addEventListener("change", () => {
           update(() =>
-            setQuantity(state.cart, item.productId, Number(quantityInput.value))
+            setQuantity(
+              state.cart,
+              item.productId,
+              Number(quantityInput.value)
+            )
           );
         });
 
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.textContent = `${product.name} 삭제`;
+
         deleteButton.addEventListener("click", () => {
           update(() => removeItem(state.cart, item.productId));
         });
 
-        row.append(details, quantityLabel, quantityInput, deleteButton);
+        row.append(
+          details,
+          quantityLabel,
+          quantityInput,
+          deleteButton
+        );
+
         return row;
       });
 
       cartList.replaceChildren(...cartRows);
     }
+
 
     function update(change) {
       try {
@@ -182,6 +219,7 @@ async function showProducts() {
 
         productsStatus.textContent =
           `${error.message} (1~99 사이의 정수만 입력할 수 있습니다)`;
+
         return;
       }
 
@@ -190,8 +228,10 @@ async function showProducts() {
       renderCart();
     }
 
+
     function renderProducts(productsToRender) {
       productCount.textContent = `상품 ${productsToRender.length}개`;
+
       productList.replaceChildren(
         ...productsToRender.map((product) =>
           createProductCard(product, () =>
@@ -201,16 +241,21 @@ async function showProducts() {
       );
     }
 
+
     shopLinks.forEach((link) => {
       link.addEventListener("click", () => {
         const product = originalProducts.find(
-          (originalProduct) => originalProduct.id === link.dataset.productId
+          (originalProduct) =>
+            originalProduct.id === link.dataset.productId
         );
+
         if (!product) {
           productsSection.hidden = false;
           catalogView.hidden = false;
+
           productsStatus.textContent =
             `선택한 상품을 찾을 수 없습니다. (${link.dataset.productId})`;
+
           renderProducts([]);
           return;
         }
@@ -218,38 +263,51 @@ async function showProducts() {
         searchInput.value = "";
         searchResults.replaceChildren();
         searchResults.hidden = true;
+
         productsSection.hidden = false;
         catalogView.hidden = false;
         productsStatus.textContent = "";
+
         renderProducts([product]);
         shopMenu.open = false;
       });
     });
 
+
     searchInput.addEventListener("input", () => {
       const query = searchInput.value.trim();
+
       if (!query) {
         searchResults.replaceChildren();
         searchResults.hidden = true;
         return;
       }
 
-      const filteredProducts = filterProducts(originalProducts, searchInput.value);
+      const filteredProducts = filterProducts(
+        originalProducts,
+        searchInput.value
+      );
+
       const results = filteredProducts.map((product) => {
         const item = document.createElement("li");
         const button = document.createElement("button");
+
         button.type = "button";
         button.textContent =
           `${product.name} · ${priceFormatter.format(product.price)}원`;
+
         button.addEventListener("click", () => {
           searchInput.value = product.name;
           searchResults.replaceChildren();
           searchResults.hidden = true;
+
           productsSection.hidden = false;
           catalogView.hidden = false;
           productsStatus.textContent = "";
+
           renderProducts([product]);
         });
+
         item.append(button);
         return item;
       });
@@ -265,24 +323,35 @@ async function showProducts() {
       searchResults.hidden = false;
     });
 
+
     resetButton.addEventListener("click", () => {
       searchInput.value = "";
       searchResults.replaceChildren();
       searchResults.hidden = true;
     });
 
+
     renderCart();
+
 
     if (originalProducts.length === 0) {
       productsSection.hidden = false;
       catalogView.hidden = false;
-      productsStatus.textContent = warning || "등록된 상품이 없습니다.";
+
+      productsStatus.textContent =
+        warning || "등록된 상품이 없습니다.";
+
       return;
     }
 
+
     productsStatus.textContent = warning || "";
+
     if (isProductsPage) {
-      const selectedProductId = new URLSearchParams(window.location.search).get("item");
+      const selectedProductId = new URLSearchParams(
+        window.location.search
+      ).get("item");
+
       const selectedProduct = originalProducts.find(
         (product) => product.id === selectedProductId
       );
@@ -290,22 +359,38 @@ async function showProducts() {
       if (selectedProductId && !selectedProduct) {
         productsStatus.textContent =
           `선택한 상품을 찾을 수 없습니다. (${selectedProductId})`;
+
         renderProducts([]);
         return;
       }
 
-      renderProducts(selectedProduct ? [selectedProduct] : originalProducts);
+      renderProducts(
+        selectedProduct ? [selectedProduct] : originalProducts
+      );
     }
+
   } catch (error) {
-    productsStatus.textContent = "상품 데이터를 불러오지 못했습니다.";
-    console.error("상품 데이터를 표시하는 중 오류가 발생했습니다.", error);
+    productsStatus.textContent =
+      "상품 데이터를 불러오지 못했습니다.";
+
+    console.error(
+      "상품 데이터를 표시하는 중 오류가 발생했습니다.",
+      error
+    );
   }
 }
 
+
 showProducts();
-// 로그인한 회원 이름 표시
+
+
+// ==========================================
+// 로그인한 회원 이름 및 로그아웃 버튼 표시
+// ==========================================
+
 async function loadLoggedInUser() {
   const accountLink = document.getElementById("accountLink");
+  const logoutButton = document.getElementById("logoutButton");
 
   if (!accountLink) return;
 
@@ -320,6 +405,11 @@ async function loadLoggedInUser() {
 
     if (!response.ok) {
       accountLink.textContent = "로그인/회원가입";
+
+      if (logoutButton) {
+        logoutButton.hidden = true;
+      }
+
       return;
     }
 
@@ -327,13 +417,71 @@ async function loadLoggedInUser() {
 
     if (data.success && data.user) {
       accountLink.textContent = `${data.user.name}님`;
+
+      if (logoutButton) {
+        logoutButton.hidden = false;
+      }
+
+    } else {
+      accountLink.textContent = "로그인/회원가입";
+
+      if (logoutButton) {
+        logoutButton.hidden = true;
+      }
     }
 
   } catch (error) {
     console.error("로그인 상태 확인 오류:", error);
+
     accountLink.textContent = "로그인/회원가입";
+
+    if (logoutButton) {
+      logoutButton.hidden = true;
+    }
   }
 }
 
+
 // 홈페이지 접속 시 로그인 상태 확인
 loadLoggedInUser();
+
+
+// ==========================================
+// 바람상점 로그아웃 기능
+// ==========================================
+
+const shopLogoutButton = document.getElementById("logoutButton");
+
+if (shopLogoutButton) {
+  shopLogoutButton.addEventListener("click", async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:3000/api/auth/logout",
+        {
+          method: "POST",
+          credentials: "include"
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("로그아웃 실패");
+      }
+
+      // 로그인 링크 다시 표시
+      const accountLink = document.getElementById("accountLink");
+
+      if (accountLink) {
+        accountLink.textContent = "로그인/회원가입";
+        accountLink.href = "http://localhost:3000/";
+      }
+
+      shopLogoutButton.hidden = true;
+
+      alert("로그아웃되었습니다.");
+
+    } catch (error) {
+      console.error(error);
+      alert("로그아웃 중 오류가 발생했습니다.");
+    }
+  });
+}
